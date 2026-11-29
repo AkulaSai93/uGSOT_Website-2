@@ -8,32 +8,9 @@ import { ArrowRight, Check, Download } from "lucide-react";
 import { GlowButton } from "@/components/site/GlowButton";
 import { CompanyLogos } from "@/components/site/CompanyLogos";
 import type { Campus } from "./campuses";
+import { GlassGlow } from "./GlassGlow";
 
 gsap.registerPlugin(useGSAP);
-
-/**
- * The light bars, left to right, as on topflow's hero: where each column's
- * glow begins (0 top … 1 foot) and how bright it gets. Highest at the edges,
- * lower toward the middle (the middle column lit too, lowest of all), each a
- * touch different from its neighbours.
- */
-const BARS: { from: number; glow: number }[] = [
-  { from: 0.3, glow: 1 },
-  { from: 0.44, glow: 0.9 },
-  { from: 0.5, glow: 1 },
-  { from: 0.58, glow: 0.85 },
-  { from: 0.72, glow: 0.8 },
-  { from: 0.64, glow: 0.95 },
-  { from: 0.74, glow: 0.8 },
-  { from: 0.66, glow: 0.95 },
-  { from: 0.6, glow: 0.85 },
-  { from: 0.52, glow: 1 },
-  { from: 0.46, glow: 0.9 },
-  { from: 0.4, glow: 1 },
-  { from: 0.3, glow: 0.95 },
-];
-/** the glow's colour (topflow's green) */
-const GLOW = "64,190,124";
 
 /**
  * The campus page's hero, after topflow's: the whole first screen, edge to
@@ -41,12 +18,12 @@ const GLOW = "64,190,124";
  * sot.upgrad.com's), the home hero's two calls (Apply Now with its moving
  * border, and the white Download Brochure), the UGC and AICTE approvals as one
  * quiet line, and "Built by people who've worked at" with the company logos
- * running. Behind it, columns of green light rise from the foot, tallest at
- * the edges, fading into the page's ground at the bottom.
+ * running. Behind it, a violet light seen through fluted glass (GlassGlow,
+ * after the Chainwise shot).
  * Then the facts (duration, campus, eligibility, age) as a strip under it.
  *
- * Motion (GSAP): the bars grow up from the foot, from the middle outward, then
- * each keeps breathing softly; the copy rises line by line.
+ * Motion (GSAP): the copy rises line by line (the glass light drifts on its
+ * own).
  * Reduced motion: shown as it is.
  */
 export function CampusHero({ campus }: { campus: Campus }) {
@@ -57,24 +34,13 @@ export function CampusHero({ campus }: { campus: Campus }) {
       const q = gsap.utils.selector(root);
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const bars = q("[data-bar]");
         gsap
           .timeline({ defaults: { ease: "expo.out" } })
-          .fromTo(
-            bars,
-            { scaleY: 0 },
-            {
-              scaleY: 1,
-              duration: 1.6,
-              stagger: { each: 0.06, from: "center" },
-            },
-            0,
-          )
           .fromTo(
             q("[data-fade]"),
             { y: 28, autoAlpha: 0 },
             { y: 0, autoAlpha: 1, duration: 1, stagger: 0.08 },
-            0.25,
+            0.2,
           )
           .fromTo(
             q("[data-facts] > *"),
@@ -82,17 +48,6 @@ export function CampusHero({ campus }: { campus: Campus }) {
             { y: 0, autoAlpha: 1, duration: 1, stagger: 0.07 },
             0.8,
           );
-        // then each bar breathes, out of step with its neighbours
-        bars.forEach((b, i) =>
-          gsap.to(b, {
-            opacity: 0.7,
-            duration: 2.4 + (i % 4) * 0.5,
-            ease: "sine.inOut",
-            repeat: -1,
-            yoyo: true,
-            delay: 1.6 + (i % 5) * 0.3,
-          }),
-        );
       });
       return () => mm.revert();
     },
@@ -108,37 +63,11 @@ export function CampusHero({ campus }: { campus: Campus }) {
     >
       {/* the first screen, edge to edge */}
       <div className="relative isolate flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-[#05040a] px-5 pb-14 pt-[132px] text-center sm:px-8 lg:pb-16">
-        {/* the bars of light, rising from the foot, each its own column */}
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-1 top-0 -z-10 flex"
-        >
-          {BARS.map(({ from, glow }, i) => (
-            <span
-              key={i}
-              data-bar
-              className="relative h-full flex-1 origin-bottom"
-              style={{
-                background: `linear-gradient(to bottom, rgba(${GLOW},0) 0%, rgba(${GLOW},0) ${from * 100}%, rgba(${GLOW},${0.28 * glow}) ${(from + (1 - from) * 0.45) * 100}%, rgba(${GLOW},${glow}) 100%)`,
-              }}
-            />
-          ))}
-        </div>
-        {/* fine grain over the light, as on the reference */}
-        <div
-          aria-hidden
-          className="scene-grain pointer-events-none absolute inset-0 -z-10 !opacity-[0.14] mix-blend-overlay [mask-image:linear-gradient(to_bottom,#000_55%,transparent_95%)]"
-        />
-        {/* the foot fades into the page's ground, so the light ends softly
-            instead of on a hard edge */}
-        <div
-          aria-hidden
-          className="absolute inset-x-0 -bottom-1 -z-10 h-[18%] bg-[linear-gradient(to_bottom,rgba(5,4,10,0)_0%,rgba(5,4,10,0.6)_60%,#05040a_100%)]"
-        />
+        <GlassGlow />
         {/* a dark pool behind the copy, so it reads over the light */}
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_34%_38%_at_50%_44%,rgba(7,7,8,0.75)_0%,rgba(7,7,8,0.25)_65%,transparent_100%)]"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_34%_38%_at_50%_44%,rgba(5,4,10,0.3)_0%,rgba(5,4,10,0.08)_65%,transparent_100%)]"
         />
 
         <h1
