@@ -337,7 +337,7 @@ body:has(#hero) #site-footer > .scene-grain {
 }
 
 /* The home page's opening curtain (IntroCurtain): it plays on every load,
-   but not without JS, nor under reduced motion. */
+   but not without JS, nor under reduced motion.  */
 html:not(.js) .intro-curtain {
   display: none;
 }

@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { ParticleObject } from "@/components/motion/ParticleObject";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { lenis } from "@/components/motion/SmoothScroll";
 import { TOPICS } from "./data";
@@ -90,51 +90,62 @@ export function FaqCentre() {
 
   return (
     <div ref={root}>
-      {/* the hero, as the admission page's: a campus photo (Figma AI, SOT
-          Website file) across the lower part, its sky melting into the
-          hero's own sky above, the headline and its line centred over it */}
+      {/* the hero, laid out as a poster: a question mark made of particles, large over the upper
+          half (in the hero ring's colours,
+          cycling); at the foot, a small eyebrow and line, then the word
+          itself, huge, in plain type fading from white to grey */}
       <section
         aria-labelledby="faq-title"
-        className="theme-light relative overflow-hidden bg-[linear-gradient(180deg,#a3ccf5_0%,#bbdbfa_45%,#d4e8f7_100%)] pt-24 lg:h-[max(96svh,760px)] lg:pt-[112px]"
+        className="relative isolate flex flex-col overflow-hidden bg-canvas pb-8 pt-[112px] lg:min-h-[max(calc(100svh-36px),640px)] lg:justify-end lg:pb-8"
       >
+        {/* the question mark, and a soft glow behind it */}
         <div
-          data-hero-copy
-          className="container-page relative z-10 text-center"
+          aria-hidden
+          className="pointer-events-none absolute -z-10 aspect-square w-[min(120vw,900px)] bg-[radial-gradient(circle,rgba(127,135,242,0.16)_0%,rgba(127,135,242,0.05)_42%,transparent_70%)] max-lg:left-1/2 max-lg:top-[40px] max-lg:-translate-x-1/2 lg:left-[52%] lg:top-[-6%] lg:-translate-x-1/2"
+        />
+        <div
+          data-hero-line
+          aria-hidden
+          className="pointer-events-none absolute -z-10 aspect-square max-lg:left-1/2 max-lg:top-[96px] max-lg:w-[min(72vw,300px)] max-lg:-translate-x-1/2 lg:left-[60%] lg:top-[64px] lg:w-[min(50vw,72svh)] lg:-translate-x-1/2"
         >
-          <h1
-            id="faq-title"
-            data-hero-line
-            className="mx-auto max-w-[900px] text-balance font-display text-[clamp(2.25rem,5vw,4.25rem)] font-medium leading-[1.04] tracking-[-0.04em] text-ink"
-          >
-            Frequently Asked <span className="text-accent">Questions</span>
-          </h1>
-          <p
-            data-hero-line
-            className="mx-auto mt-4 max-w-[640px] text-balance text-[15.5px] leading-[1.6] text-ink lg:text-[17px]"
-          >
-            Everything you need to know about uGNET, admissions, fees, outcomes
-            and our AI agents, all in one place.
-          </p>
-        </div>
-
-        {/* the campus: a block under the copy on phones, the lower part of
-            the hero on desktop; its sky fades into the hero's */}
-        <div className="relative mt-8 h-[clamp(220px,60vw,380px)] [mask-image:linear-gradient(180deg,transparent_0%,#000_28%)] lg:absolute lg:inset-x-0 lg:bottom-0 lg:top-[28%] lg:mt-0 lg:h-auto lg:[mask-image:linear-gradient(180deg,transparent_0%,#000_22%)]">
-          <Image
-            src="/images/faqs/hero-campus.webp"
-            alt="Students on a university lawn talking with a mentor"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-bottom max-lg:origin-bottom max-lg:scale-[1.5]"
+          <ParticleObject
+            shape="glyph"
+            char="?"
+            count={3600}
+            interaction="repel"
           />
         </div>
 
-        {/* the foot fades into the page's white */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-16 bg-[linear-gradient(180deg,rgba(5,4,10,0)_0%,#05040a_100%)] lg:h-24"
-        />
+        <div data-hero-copy className="container-page relative max-lg:pt-[min(290px,74vw)]">
+          {/* the eyebrow and the line, just above the word */}
+          <div className="max-w-[24rem]">
+            <p
+              data-hero-line
+              className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.22em] text-white"
+            >
+              <span aria-hidden className="text-accent">
+                ✦
+              </span>
+              Frequently asked questions
+            </p>
+            <p
+              data-hero-line
+              className="mt-4 text-[15px] leading-[1.6] text-body lg:text-[16px]"
+            >
+              Everything you need to know about uGNET, admissions, fees,
+              outcomes and our AI agents, all in one place.
+            </p>
+          </div>
+          {/* the word itself, huge, fading from white to grey */}
+          <h1
+            id="faq-title"
+            data-hero-line
+            aria-label="Frequently Asked Questions"
+            className="mt-4 bg-[linear-gradient(180deg,#ffffff_0%,#b9b9c2_55%,#6d6d78_100%)] bg-clip-text font-display text-[clamp(5rem,min(24vw,34svh),22rem)] -mb-[0.06em] pb-[0.08em] font-semibold leading-[0.9] tracking-[-0.06em] text-transparent lg:mt-6"
+          >
+            FAQs
+          </h1>
+        </div>
       </section>
 
       {/* phones: the topics as a sticky row of chips */}

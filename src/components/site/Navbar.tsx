@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -159,12 +160,24 @@ export function Navbar({ links = true }: { links?: boolean } = {}) {
   /** the page opens on a light sky hero (.theme-light): until the bar turns
    *  solid, it shows the dark logo there */
   const [lightHero, setLightHero] = useState(false);
+  const pathname = usePathname();
   useEffect(() => {
-    const read = () =>
-      setLightHero(!!document.querySelector("main section.theme-light"));
-    const id = requestAnimationFrame(read);
-    return () => cancelAnimationFrame(id);
-  }, []);
+    // read afresh on every page (after a move within the site the old page
+    // can still be in the DOM for a frame), and only a light section that
+    // actually opens the page counts
+    const read = () => {
+      const hero = document.querySelector<HTMLElement>(
+        "main section.theme-light",
+      );
+      setLightHero(!!hero && hero.getBoundingClientRect().top < 160);
+    };
+    const id = requestAnimationFrame(() => requestAnimationFrame(read));
+    const late = window.setTimeout(read, 400);
+    return () => {
+      cancelAnimationFrame(id);
+      window.clearTimeout(late);
+    };
+  }, [pathname]);
   /** the whole site is dark, so the bar always takes its dark style (white
    *  logo and links, white tab and Menu button) */
   const dark = true;

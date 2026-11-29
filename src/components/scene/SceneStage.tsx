@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { gsap } from "gsap";
 import { RAIL, sceneState } from "@/lib/sceneState";
+import { whenIntroDone } from "@/lib/intro";
 import {
   buildDust,
   buildParticles,
@@ -476,14 +477,17 @@ export default function SceneStage() {
       setRunning(!document.hidden && el.getBoundingClientRect().bottom > 0);
     document.addEventListener("visibilitychange", onVis);
 
-    // the ring gathers out of scattered dots as the hero comes in
+    // the ring gathers out of scattered dots as the hero comes in: after the
+    // home page's opening curtain (Think, Build, Launch) lifts, not under it
     const intro = reduce
       ? null
       : gsap.to(u.uIntro, {
           value: 1,
           duration: 1.8,
           ease: "power2.out",
+          paused: true,
         });
+    if (intro) whenIntroDone(() => intro.play());
 
     return () => {
       intro?.kill();
