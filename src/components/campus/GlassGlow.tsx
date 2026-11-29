@@ -3,19 +3,11 @@
 import { useEffect, useRef } from "react";
 import { clock, paletteAt, type RGB } from "@/lib/heroPalette";
 
-/** how many glass ribs run across the panel (fewer on a phone) */
-const ribsFor = (w: number) => (w < 768 ? 22 : 48);
+/** how many glass ribs run across the panel: slim, as on the reference
+ *  (about 12px each, 8px on a phone) */
+const ribsFor = (w: number) => Math.round(w / (w < 768 ? 8 : 12));
 /** how much each rib magnifies the light behind it */
-const LENS = 1.35;
-
-/** the sparkles, as on the reference: where (%), how big (px) */
-const STARS = [
-  { x: 64, y: 24, s: 14 },
-  { x: 45, y: 32, s: 10 },
-  { x: 57, y: 36, s: 9 },
-  { x: 70, y: 58, s: 7 },
-  { x: 30, y: 64, s: 8 },
-];
+const LENS = 1.7;
 
 /** a palette colour made deep and rich, as the reference's indigo: same
  *  hue, saturation pushed up, lightness set */
@@ -40,9 +32,11 @@ function deep([r, g, b]: RGB, light: number): string {
  * The university hero's ground, after the Chainwise shot: a deep, saturated
  * light seen through fluted (reeded) glass. The light is painted once a frame
  * on a hidden canvas; the visible canvas then draws it rib by rib, each rib
- * a slice of the light magnified about its own centre, so the glow breaks
- * into vertical bands as behind real reeded glass. One shading layer over it
- * darkens one edge of every rib and lights the other, so the ribs read even
+ * (slim, about 12px) a slice of the light magnified about its own centre, so
+ * the glow breaks into fine vertical bands as behind real reeded glass. Each
+ * rib then gets a glint (the light squeezed into a thin bright line near its
+ * right edge, so it shines only where the light is) and its shading (a
+ * shadow at the left edge, a faint sheen), so the ribs read as glass even
  * where the light is gone.
  *
  * Its colours follow the home hero's bubble cycle (lib/heroPalette), made
@@ -110,55 +104,92 @@ export function GlassGlow() {
 
       lc.clearRect(0, 0, light.width, light.height);
       lc.globalCompositeOperation = "lighter";
-      const band = deep(p[0], 0.42);
+      const band = deep(p[0], 0.36);
       const core = deep(p[0], 0.55);
       const lift = deep(p[1], 0.5);
       // the wide haze
       blob(cx + 0.03, 0.52 + dy, phone ? 0.7 : 0.42, 0.58, [
-        [0, a(band, 0.4)],
+        [0, a(band, 0.28)],
         [1, a(band, 0)],
       ]);
       // the body of the light
       blob(cx + 0.01, 0.6 + dy, phone ? 0.5 : 0.27, 0.48, [
-        [0, a(band, 0.7)],
-        [0.5, a(band, 0.32)],
+        [0, a(band, 0.5)],
+        [0.5, a(band, 0.22)],
         [1, a(band, 0)],
       ]);
       // its bright core
       blob(cx, 0.64 + dy, phone ? 0.3 : 0.14, 0.32, [
-        [0, a(core, 0.5)],
-        [0.45, a(core, 0.22)],
+        [0, a(core, 0.32)],
+        [0.45, a(core, 0.14)],
         [1, a(core, 0)],
       ]);
       // the lift at the top
       blob(cx + 0.08, 0.04, phone ? 0.3 : 0.13, 0.3, [
-        [0, a(lift, 0.95)],
-        [0.5, a(lift, 0.35)],
+        [0, a(lift, 0.75)],
+        [0.5, a(lift, 0.28)],
         [1, a(lift, 0)],
       ]);
       lc.globalCompositeOperation = "source-over";
 
-      // the glass: each rib shows its slice of the light, magnified
+      // the glass: each rib shows its slice of the light, magnified (and
+      // nudged a touch, rib to rib, as reeded glass bends it)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const n = ribsFor(w);
       const rw = w / n;
       const sx = light.width / w;
+      const src = rw / LENS;
+      for (let i = 0; i < n; i++) {
+        const mid = (i + 0.5) * rw + Math.sin(i * 1.7) * rw * 0.25;
+        const x0 = (mid - src / 2) * sx;
+        ctx.drawImage(light, x0, 0, src * sx, light.height, i * rw, 0, rw + 0.5, h);
+      }
+      // each rib's lit edge: the same light, squeezed into a thin bright
+      // line near its right side, so it glints only where the light is
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.4;
       for (let i = 0; i < n; i++) {
         const mid = (i + 0.5) * rw;
-        const src = rw / LENS;
         ctx.drawImage(
           light,
-          (mid - src / 2) * sx,
+          (mid - src) * sx,
           0,
-          src * sx,
+          src * 2 * sx,
           light.height,
-          i * rw,
+          i * rw + rw * 0.72,
           0,
-          rw + 0.5,
+          Math.max(1, rw * 0.14),
           h,
         );
       }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      // and the glass's shading: a shadow at each rib's left edge, a faint
+      // sheen across it, so the ribs read even where the light is gone
+      ctx.fillStyle = shade(rw);
+      for (let i = 0; i < n; i++) {
+        ctx.setTransform(dpr, 0, 0, dpr, i * rw * dpr, 0);
+        ctx.fillRect(0, 0, rw + 0.5, h);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    /** one rib's shading, as a gradient from its left edge to its right */
+    let shadeFor = 0;
+    let shadeGrad: CanvasGradient | null = null;
+    const shade = (rw: number) => {
+      if (shadeGrad && shadeFor === rw) return shadeGrad;
+      const g = ctx.createLinearGradient(0, 0, rw, 0);
+      g.addColorStop(0, "rgba(0,0,0,0.55)");
+      g.addColorStop(0.18, "rgba(0,0,0,0.12)");
+      g.addColorStop(0.5, "rgba(255,255,255,0.03)");
+      g.addColorStop(0.7, "rgba(255,255,255,0.07)");
+      g.addColorStop(0.86, "rgba(255,255,255,0.02)");
+      g.addColorStop(1, "rgba(0,0,0,0.35)");
+      shadeFor = rw;
+      shadeGrad = g;
+      return g;
     };
 
     let raf = 0;
@@ -208,33 +239,14 @@ export function GlassGlow() {
     >
       <canvas ref={ref} className="absolute inset-0 size-full" />
 
-      {/* the ribs' shading, one layer: shadow at each rib's left edge, a
-          sheen toward its right */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.45)_0%,rgba(0,0,0,0.08)_22%,rgba(255,255,255,0.035)_55%,rgba(255,255,255,0.09)_80%,rgba(0,0,0,0.32)_100%)] [background-size:calc(100%/22)_100%] md:[background-size:calc(100%/48)_100%]" />
-
       {/* two faint panes in the glass */}
       <span className="absolute left-[60%] top-[30%] h-[9%] w-[6%] bg-white/[0.025]" />
       <span className="absolute left-[29%] top-[50%] h-[12%] w-[5%] bg-white/[0.02]" />
 
-      {/* the sparkles, still */}
-      {STARS.map((s, i) => (
-        <svg
-          key={i}
-          viewBox="0 0 24 24"
-          className="absolute"
-          style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.s, height: s.s }}
-        >
-          <path
-            d="M12 0 C12.6 8 16 11.4 24 12 C16 12.6 12.6 16 12 24 C11.4 16 8 12.6 0 12 C8 11.4 11.4 8 12 0Z"
-            fill="rgba(255,255,255,0.85)"
-          />
-        </svg>
-      ))}
-
       {/* edges darken, the foot fades into the page */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_45%,transparent_50%,rgba(5,4,10,0.6)_100%)]" />
       <div className="scene-grain absolute inset-0 !opacity-[0.12] mix-blend-overlay" />
-      <div className="absolute inset-x-0 -bottom-1 h-[22%] bg-[linear-gradient(to_bottom,rgba(5,4,10,0)_0%,#05040a_100%)]" />
+      <div className="absolute inset-x-0 -bottom-1 h-[10%] bg-[linear-gradient(to_bottom,rgba(5,4,10,0)_0%,rgba(5,4,10,0.7)_100%)]" />
     </div>
   );
 }

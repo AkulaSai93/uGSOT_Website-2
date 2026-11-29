@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ArrowRight, Check, Download } from "lucide-react";
@@ -28,6 +28,20 @@ gsap.registerPlugin(useGSAP);
  */
 export function CampusHero({ campus }: { campus: Campus }) {
   const root = useRef<HTMLElement>(null);
+
+  // the facts strip sits across the hero's foot, half on the hero and half
+  // below it: its half height, kept as --half, sets how far it is pulled up
+  // and how much room the hero keeps for it
+  useEffect(() => {
+    const sec = root.current;
+    const strip = sec?.querySelector<HTMLElement>("[data-facts]");
+    if (!sec || !strip) return;
+    const ro = new ResizeObserver(() =>
+      sec.style.setProperty("--half", `${strip.offsetHeight / 2}px`),
+    );
+    ro.observe(strip);
+    return () => ro.disconnect();
+  }, []);
 
   useGSAP(
     () => {
@@ -59,15 +73,15 @@ export function CampusHero({ campus }: { campus: Campus }) {
       ref={root}
       id="campus-hero"
       aria-labelledby="campus-title"
-      className="relative bg-canvas pb-10 lg:pb-14"
+      className="relative bg-canvas"
     >
       {/* the first screen, edge to edge */}
-      <div className="relative isolate flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-[#05040a] px-5 pb-14 pt-[132px] text-center sm:px-8 lg:pb-16">
+      <div className="relative isolate flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-[#05040a] px-5 pb-[calc(var(--half,52px)+40px)] pt-[132px] text-center sm:px-8 lg:pb-[calc(var(--half,52px)+48px)]">
         <GlassGlow />
         {/* a dark pool behind the copy, so it reads over the light */}
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_34%_38%_at_50%_44%,rgba(5,4,10,0.3)_0%,rgba(5,4,10,0.08)_65%,transparent_100%)]"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_42%_40%_at_50%_46%,rgba(5,4,10,0.62)_0%,rgba(5,4,10,0.3)_60%,transparent_100%)]"
         />
 
         <h1
@@ -132,22 +146,22 @@ export function CampusHero({ campus }: { campus: Campus }) {
         </ul>
 
         {/* who builds the programme, running */}
-        <div data-fade className="mt-12 w-full max-w-[640px] lg:mt-14">
+        <div data-fade className="mt-12 w-full max-w-[880px] lg:mt-14">
           <CompanyLogos
             tone="dark"
             compact
-            markHeight={26}
+            markHeight={32}
             trackWidth="lg:w-full"
-            className="[&>p]:text-center [&>p]:text-white/60 [&_img]:brightness-0 [&_img]:invert"
+            className="[&>p]:text-center [&>p]:text-[15px] [&>p]:text-white/60 lg:[&>p]:text-[17px] [&>div]:mt-4 [&_img]:brightness-0 [&_img]:invert"
           />
         </div>
       </div>
 
-      <div className="container-page">
-        {/* ---------------------------------------- the facts, as a strip */}
+      {/* the facts, as a strip at the hero's foot */}
+      <div className="container-page relative z-10 mt-[calc(var(--half,52px)*-1)]">
         <dl
           data-facts
-          className="mx-auto mt-6 grid grid-cols-2 rounded-[10px] border border-white/[0.1] bg-surface lg:mt-8 lg:grid-cols-4"
+          className="grid grid-cols-2 mx-auto max-w-[1200px] rounded-[4px] border border-white/[0.1] bg-[#121214] backdrop-blur-md lg:grid-cols-4"
         >
           {campus.facts.map((f, i) => (
             <div
