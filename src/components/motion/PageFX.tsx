@@ -160,12 +160,19 @@ export function PageFX() {
       document.fonts?.ready.then(() => ScrollTrigger.refresh());
     };
 
-    let raf = requestAnimationFrame(() => {
-      raf = requestAnimationFrame(start);
-    });
+    // on a first visit React hydrates the page in pieces while it streams in,
+    // so wait for the page to finish loading; after a client-side navigation
+    // there is nothing to hydrate and the load is long done
+    let timer = 0;
+    const go = () => {
+      timer = window.setTimeout(start, 50);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
 
     return () => {
-      cancelAnimationFrame(raf);
+      window.removeEventListener("load", go);
+      window.clearTimeout(timer);
       offs.forEach((f) => f());
       ctx?.revert();
     };

@@ -24,7 +24,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
  * of small checks); under it the scene, a Figma AI render of a student with
  * an open laptop stepping out of a ring of light (images/admission/
  * hero-student), its edges fading into the black and its foot under a deep
- * overlay. On phones the scene is a block under the copy.
+ * overlay. On phones the scene comes first, cropped to the student, and the
+ * copy follows over its faded foot.
  *
  * Motion (GSAP, lib/motion heroIntro): the scene settles out of the dark,
  * the headline rises in word by word and the rest out of a soft blur. On
@@ -68,11 +69,11 @@ export function AdmissionHero() {
     <section
       ref={root}
       aria-labelledby="admission-title"
-      className="relative overflow-hidden bg-[#05040a] pt-24 lg:h-[max(100svh,760px)] lg:pb-0 lg:pt-[88px] [@media(min-width:1024px)_and_(max-height:820px)]:pt-[76px]"
+      className="relative flex flex-col overflow-hidden bg-[#05040a] pb-12 pt-[76px] lg:block lg:h-[max(100svh,760px)] lg:pb-0 lg:pt-[88px] [@media(min-width:1024px)_and_(max-height:820px)]:pt-[76px]"
     >
       <div
         data-hero-copy
-        className="container-page relative z-10 flex flex-col items-center text-center"
+        className="container-page relative z-10 -mt-12 flex flex-col items-center text-center lg:mt-0"
       >
         <p
           data-hero-line
@@ -138,12 +139,14 @@ export function AdmissionHero() {
 
       {/* the scene: a student with a laptop stepping out of a ring of light. On
           desktop a wide 16:9 frame centred at the hero's foot, under the
-          copy (the ring rises just below it); on phones a block under the
-          copy. Its edges fade into the section's black on every side but
-          the bottom. */}
+          copy (the ring rises just below it), its edges fading into the
+          black on every side but the bottom; on phones it comes first,
+          under the navbar, cropped to the student and the ring, fading at
+          the top and foot, with the copy rising over its foot, so it shows
+          on the first screen. */}
       <div
         data-hero-zoom
-        className="relative mt-6 h-[clamp(280px,92vw,420px)] w-full origin-bottom lg:h-auto lg:aspect-video [mask-image:linear-gradient(180deg,transparent_0%,#000_22%),linear-gradient(90deg,transparent_0%,#000_12%,#000_88%,transparent_100%)] [mask-composite:intersect] lg:absolute lg:inset-x-0 lg:-bottom-[2%] lg:mx-auto lg:mt-0 lg:w-[min(1180px,72vw)]"
+        className="relative order-first h-[clamp(260px,80vw,380px)] w-full origin-bottom [mask-composite:intersect] [mask-image:linear-gradient(180deg,transparent_0%,#000_16%,#000_66%,transparent_100%),linear-gradient(90deg,transparent_0%,#000_8%,#000_92%,transparent_100%)] lg:order-none lg:h-auto lg:aspect-video lg:[mask-image:linear-gradient(180deg,transparent_0%,#000_22%),linear-gradient(90deg,transparent_0%,#000_12%,#000_88%,transparent_100%)] lg:absolute lg:inset-x-0 lg:-bottom-[2%] lg:mx-auto lg:mt-0 lg:w-[min(1180px,72vw)]"
       >
         <div data-hero-photo data-hero-bg className="absolute inset-0">
           <Image
@@ -152,7 +155,7 @@ export function AdmissionHero() {
             fill
             priority
             sizes="(min-width: 1024px) 72vw, 100vw"
-            className="origin-bottom object-cover"
+            className="origin-bottom object-cover object-[50%_62%] lg:object-center"
           />
         </div>
       </div>
