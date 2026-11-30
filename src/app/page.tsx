@@ -19,7 +19,6 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { Faqs } from "@/components/sections/Faqs";
 import { Social } from "@/components/sections/Social";
 import { Footer } from "@/components/site/Footer";
-import { PageFX } from "@/components/motion/PageFX";
 import { SceneLayer } from "@/components/scene/SceneLayer";
 import { IntroCurtain } from "@/components/motion/IntroCurtain";
 import { StorySpecializations } from "@/components/story/StorySpecializations";
@@ -70,7 +69,6 @@ export default function Home() {
         </div>
       </main>
       <Footer />
-      <PageFX />
     </>
   );
 }

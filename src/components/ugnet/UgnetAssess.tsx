@@ -123,7 +123,7 @@ export function UgnetAssess() {
             id="assess-panel"
             role="tabpanel"
             aria-label={a.name}
-            className="rounded-[8px] border border-white/[0.1] bg-surface p-5 lg:px-6 lg:py-5"
+            className="rounded-[4px] border border-white/[0.1] bg-surface p-5 lg:px-6 lg:py-5"
           >
             <div
               key={a.name}
@@ -131,7 +131,7 @@ export function UgnetAssess() {
             >
               <div>
                 <div className="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-[8px] bg-accent-soft text-accent">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-[4px] bg-accent-soft text-accent">
                     <a.Icon size={19} aria-hidden />
                   </span>
                   <div>
@@ -163,7 +163,7 @@ export function UgnetAssess() {
 
               {/* its weight: a ring for its share of the marks, its figures
                   under it */}
-              <div className="flex flex-col items-center justify-center gap-5 rounded-[8px] bg-[linear-gradient(160deg,rgba(228,0,43,0.12)_0%,rgba(228,0,43,0.06)_100%)] p-5">
+              <div className="flex flex-col items-center justify-center gap-5 rounded-[4px] bg-[linear-gradient(160deg,rgba(228,0,43,0.12)_0%,rgba(228,0,43,0.06)_100%)] p-5">
                 <div
                   className="relative grid size-36 place-items-center rounded-full"
                   style={{
@@ -181,7 +181,7 @@ export function UgnetAssess() {
                     </span>
                   </div>
                 </div>
-                <dl className="grid w-full grid-cols-3 divide-x divide-white/[0.1] rounded-[6px] bg-surface py-3 text-center">
+                <dl className="grid w-full grid-cols-3 divide-x divide-white/[0.1] rounded-[3px] bg-surface py-3 text-center">
                   {[
                     { k: "Questions", v: a.questions },
                     { k: "Marks", v: a.marks },

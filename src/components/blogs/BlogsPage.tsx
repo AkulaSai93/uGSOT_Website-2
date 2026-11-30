@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { heroIntro } from "@/lib/motion";
 import { lenis } from "@/components/motion/SmoothScroll";
 import { POSTS, postHref, type Post } from "./data";
 import { Byline, PostCard, cover } from "./PostCard";
@@ -63,11 +64,7 @@ export function BlogsPage() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          "[data-hero-line]",
-          { y: 24, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 1, stagger: 0.07, ease: "expo.out" },
-        );
+        heroIntro(root.current!);
       });
       return () => mm.revert();
     },

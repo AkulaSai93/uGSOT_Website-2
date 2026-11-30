@@ -95,9 +95,9 @@ export function UgnetPattern() {
           ].map(({ k, v, Icon }) => (
             <li
               key={k}
-              className="relative flex flex-col items-start gap-3 rounded-[8px] bg-accent p-3 text-white sm:flex-row sm:items-center sm:p-4"
+              className="relative flex flex-col items-start gap-3 rounded-[4px] bg-accent p-3 text-white sm:flex-row sm:items-center sm:p-4"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-[6px] bg-white/15 text-white ring-1 ring-white/25">
+              <span className="grid size-10 shrink-0 place-items-center rounded-[3px] bg-white/15 text-white ring-1 ring-white/25">
                 <Icon size={19} aria-hidden />
               </span>
               <span>
@@ -113,7 +113,7 @@ export function UgnetPattern() {
         </ul>
 
         {/* tablet and up: the table */}
-        <div className="relative mx-auto mt-4 hidden max-w-[1040px] overflow-hidden rounded-[8px] border border-white/[0.1] md:block">
+        <div className="relative mx-auto mt-4 hidden max-w-[1040px] overflow-hidden rounded-[4px] border border-white/[0.1] md:block">
           <table className="w-full text-[14px]">
             <thead>
               <tr className="bg-sunken text-left">
@@ -185,10 +185,10 @@ export function UgnetPattern() {
           {ROWS.map((r) => (
             <li
               key={r.name}
-              className="relative rounded-[8px] border border-white/[0.1] bg-surface p-4"
+              className="relative rounded-[4px] border border-white/[0.1] bg-surface p-4"
             >
               <div className="flex items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-[6px] bg-accent-soft text-accent">
+                <span className="grid size-9 shrink-0 place-items-center rounded-[3px] bg-accent-soft text-accent">
                   <r.Icon size={16} aria-hidden />
                 </span>
                 <div>

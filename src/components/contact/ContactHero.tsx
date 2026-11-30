@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { heroIntro } from "@/lib/motion";
 import { ParticleObject } from "@/components/motion/ParticleObject";
 import { PHONE } from "@/components/site/contact";
 import { Check, ChevronDown, Phone } from "lucide-react";
@@ -54,19 +55,7 @@ export function ContactHero() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap
-          .timeline({ defaults: { ease: "expo.out" } })
-          .fromTo(
-            "[data-hero-line]",
-            { y: 24, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 1, stagger: 0.08 },
-          )
-          .fromTo(
-            "[data-hero-card]",
-            { y: 40, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 1.1 },
-            0.15,
-          );
+        heroIntro(root.current!);
       });
       return () => mm.revert();
     },
@@ -96,7 +85,7 @@ export function ContactHero() {
           className="pointer-events-none absolute -z-10 aspect-square w-[min(120vw,900px)] bg-[radial-gradient(circle,rgba(79,214,160,0.14)_0%,rgba(79,214,160,0.04)_42%,transparent_70%)] max-lg:left-1/2 max-lg:top-[40px] max-lg:-translate-x-1/2 lg:left-[66%] lg:top-[-8%] lg:-translate-x-1/2"
         />
         <div
-          data-hero-card
+          data-hero-bg
           aria-hidden
           className="pointer-events-none absolute -z-10 aspect-square max-lg:left-1/2 max-lg:top-[92px] max-lg:w-[min(72vw,300px)] max-lg:-translate-x-1/2 lg:left-[68%] lg:top-[70px] lg:w-[min(46vw,66svh)] lg:-translate-x-1/2"
         >
@@ -160,7 +149,7 @@ export function ContactHero() {
           <div className="mx-auto w-full max-w-[640px]">
             {/* the enquiry form */}
             <div
-              data-hero-card
+              data-hero-late
               className="theme-light rounded-[8px] bg-white p-5 shadow-[0_16px_40px_0_rgba(0,31,36,0.12)] sm:p-6"
             >
               {sent ? (

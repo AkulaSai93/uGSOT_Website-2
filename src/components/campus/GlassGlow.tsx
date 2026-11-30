@@ -235,6 +235,7 @@ export function GlassGlow() {
   return (
     <div
       aria-hidden
+      data-hero-bg
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
       <canvas ref={ref} className="absolute inset-0 size-full" />
@@ -246,7 +247,7 @@ export function GlassGlow() {
       {/* edges darken, the foot fades into the page */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_70%_at_50%_45%,transparent_50%,rgba(5,4,10,0.6)_100%)]" />
       <div className="scene-grain absolute inset-0 !opacity-[0.12] mix-blend-overlay" />
-      <div className="absolute inset-x-0 -bottom-1 h-[10%] bg-[linear-gradient(to_bottom,rgba(5,4,10,0)_0%,rgba(5,4,10,0.7)_100%)]" />
+      <div className="absolute inset-x-0 -bottom-1 h-[34%] bg-[linear-gradient(to_bottom,rgba(5,4,10,0)_0%,rgba(5,4,10,0.55)_45%,rgba(5,4,10,0.9)_80%,#05040a_100%)]" />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * The home hero ring's colour cycle (SceneStage's sets), for the 2D particle
- * pieces elsewhere on the site (BubbleText, ParticleSphere, ParticleGlyph):
+ * pieces elsewhere on the site (ParticleObject, DotRipple):
  * four sets, each held a few seconds and then blended into the next, so
  * everything made of bubbles changes colour together with the home ring.
  */

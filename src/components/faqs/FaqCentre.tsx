@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { heroIntro } from "@/lib/motion";
 import { ParticleObject } from "@/components/motion/ParticleObject";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { lenis } from "@/components/motion/SmoothScroll";
@@ -71,17 +72,7 @@ export function FaqCentre() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          "[data-hero-line]",
-          { y: 24, autoAlpha: 0 },
-          {
-            y: 0,
-            autoAlpha: 1,
-            duration: 1,
-            stagger: 0.07,
-            ease: "expo.out",
-          },
-        );
+        heroIntro(root.current!);
       });
       return () => mm.revert();
     },
@@ -104,7 +95,7 @@ export function FaqCentre() {
           className="pointer-events-none absolute -z-10 aspect-square w-[min(120vw,900px)] bg-[radial-gradient(circle,rgba(127,135,242,0.16)_0%,rgba(127,135,242,0.05)_42%,transparent_70%)] max-lg:left-1/2 max-lg:top-[40px] max-lg:-translate-x-1/2 lg:left-[52%] lg:top-[-6%] lg:-translate-x-1/2"
         />
         <div
-          data-hero-line
+          data-hero-bg
           aria-hidden
           className="pointer-events-none absolute -z-10 aspect-square max-lg:left-1/2 max-lg:top-[96px] max-lg:w-[min(72vw,300px)] max-lg:-translate-x-1/2 lg:left-[60%] lg:top-[64px] lg:w-[min(50vw,72svh)] lg:-translate-x-1/2"
         >

@@ -1,12 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { SOT_URL } from "@/components/site/contact";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -47,7 +47,8 @@ const FAQS = [
   },
 ] as const;
 
-const ALL_FAQS = `${SOT_URL}/allFAQs`;
+/** the site's own FAQs page */
+const ALL_FAQS = "/faqs";
 
 /** `university`: on a campus page, its short name, which the eligibility
  *  question names in place of "partner universities", as that page does */
@@ -224,11 +225,8 @@ export function Faqs({
         </ul>
 
         <div className="mt-8 flex justify-center">
-          <a
+          <Link
             href={allHref}
-            {...(allHref.startsWith("http")
-              ? { target: "_blank", rel: "noopener noreferrer" }
-              : {})}
             className="group/link inline-flex items-center gap-1.5 text-[14px] font-semibold text-ink transition-colors hover:text-accent"
           >
             <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-500 group-hover/link:bg-[length:100%_1px]">
@@ -240,7 +238,7 @@ export function Faqs({
               aria-hidden
               className="transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
             />
-          </a>
+          </Link>
         </div>
       </div>
     </section>

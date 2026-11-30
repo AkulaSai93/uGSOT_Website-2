@@ -15,11 +15,6 @@ export type ChannelVideo = {
   speaker?: "ronnie" | "vishwa";
 };
 
-export const SPEAKERS = {
-  ronnie: { name: "Ronnie Screwvala", role: "Co-founder, upGrad" },
-  vishwa: { name: "Vishwa Mohan", role: "CEO, upGrad School of Technology" },
-} as const;
-
 export const thumb = (v: ChannelVideo) => `/images/channel-v2/${v.id}.webp`;
 
 /** sessions with upGrad's leadership, speaking to students on campus */

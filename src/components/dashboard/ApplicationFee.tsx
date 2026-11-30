@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   ArrowRight,
   BadgeCheck,
-  Building2,
   Calendar,
-  CreditCard,
   Loader2,
   Mail,
   Phone,
   ShieldCheck,
   Tag,
-  Smartphone,
   UserRound,
   X,
 } from "lucide-react";
@@ -54,15 +51,15 @@ import {
  * verified, so it is shown locked); the email is verified with a 6-digit
  * code; then date of birth (17 or over), state and city. Every answer is
  * saved as it is typed. The fee card beside the form (under it on phones)
- * opens the checkout once the details are complete.
+ * pays once the details are complete.
  *
  * Once paid, the step opens as the details given (with Edit to change
  * them) and the payment record.
  *
- * Checkout: pick UPI, card or net banking and pay. It runs in test mode
- * until the payment gateway is connected: no money is taken, and the
- * email code and payment both succeed. Once paid, the page shows the
- * receipt and the way on to the uGNET form.
+ * Paying runs in test mode until the payment gateway is connected (the
+ * gateway's own page will offer UPI, card and net banking): no money is
+ * taken, and the email code and payment both succeed. Once paid, the page
+ * goes on to the uGNET form; the step shows the receipt.
  */
 
 /** the latest date of birth that makes someone 17 today */
@@ -190,11 +187,14 @@ function EmailField({
 function PaymentSummary({
   fee,
   ready,
+  paying,
   onApply,
   onRemove,
 }: {
   fee: FeeSummary;
   ready: boolean;
+  /** a payment is going through */
+  paying: boolean;
   onApply: (code: string) => string | null;
   onRemove: () => void;
 }) {
@@ -304,173 +304,34 @@ function PaymentSummary({
         ineligible.
       </p>
 
-      <button type="submit" className={`${PRIMARY_BUTTON} mt-5 w-full`}>
-        Continue to pay
-        <ArrowRight size={16} aria-hidden />
+      <button
+        type="submit"
+        disabled={paying}
+        className={`${PRIMARY_BUTTON} mt-5 w-full`}
+      >
+        {paying ? (
+          <>
+            <Loader2 size={17} className="animate-spin" aria-hidden />
+            Processing payment…
+          </>
+        ) : (
+          <>
+            Pay {money(fee.total)}
+            <ArrowRight size={16} aria-hidden />
+          </>
+        )}
       </button>
-      {!ready && (
+      {ready ? (
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[12px] text-muted">
+          <ShieldCheck size={13} aria-hidden />
+          Test mode: no money is taken until payments go live
+        </p>
+      ) : (
         <p className="mt-3 text-center text-[12.5px] text-muted">
           Complete your details to pay
         </p>
       )}
     </aside>
-  );
-}
-
-/** the checkout, as a sheet over the page */
-function Checkout({
-  app,
-  fee,
-  onClose,
-  onPaid,
-}: {
-  app: Application;
-  fee: FeeSummary;
-  onClose: () => void;
-  onPaid: () => void;
-}) {
-  const [method, setMethod] = useState("UPI");
-  const [paying, setPaying] = useState(false);
-
-  // Escape closes it, unless a payment is going through
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !paying) onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [paying, onClose]);
-
-  const pay = () => {
-    setPaying(true);
-    window.setTimeout(() => {
-      saveApplication({
-        ...app,
-        payment: {
-          amount: fee.total,
-          coupon: fee.coupon,
-          discount: fee.discount || undefined,
-          method,
-          reference: `PAY${Date.now().toString(36).toUpperCase()}`,
-          paidAt: new Date().toISOString(),
-        },
-      });
-      onClose();
-      onPaid();
-    }, 1400);
-  };
-
-  const METHODS = [
-    {
-      id: "UPI",
-      line: "Google Pay, PhonePe, Paytm and more",
-      Icon: Smartphone,
-    },
-    { id: "Card", line: "Debit or credit card", Icon: CreditCard },
-    { id: "Net banking", line: "All major banks", Icon: Building2 },
-  ];
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="checkout-title"
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 backdrop-blur-[2px] sm:items-center sm:p-6"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !paying) onClose();
-      }}
-    >
-      <div className="w-full max-w-[440px] rounded-t-[6px] bg-surface p-6 shadow-[var(--shadow-lg)] sm:rounded-[6px]">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2
-              id="checkout-title"
-              className="font-display text-[20px] font-semibold tracking-[-0.02em] text-ink"
-            >
-              Pay application fee
-            </h2>
-            <p className="mt-0.5 text-[13.5px] text-muted">
-              uGNET 2027 · {app.profile.name}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={paying}
-            aria-label="Close"
-            className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-white/[0.04] hover:text-ink disabled:opacity-40"
-          >
-            <X size={18} aria-hidden />
-          </button>
-        </div>
-
-        <fieldset className="mt-5 grid gap-2" disabled={paying}>
-          <legend className="sr-only">Payment method</legend>
-          {METHODS.map(({ id, line, Icon }) => (
-            <label
-              key={id}
-              className={`flex cursor-pointer items-center gap-3 rounded-[6px] border px-4 py-3 transition-colors ${
-                method === id
-                  ? "border-accent bg-accent-soft"
-                  : "border-white/[0.12] hover:border-ink"
-              }`}
-            >
-              <input
-                type="radio"
-                name="method"
-                value={id}
-                checked={method === id}
-                onChange={() => setMethod(id)}
-                className="sr-only"
-              />
-              <span
-                className={`grid size-9 place-items-center rounded-[4px] ${
-                  method === id
-                    ? "bg-surface text-accent"
-                    : "bg-white/[0.04] text-ink"
-                }`}
-              >
-                <Icon size={17} aria-hidden />
-              </span>
-              <span className="flex-1">
-                <span className="block text-[14.5px] font-medium text-ink">
-                  {id}
-                </span>
-                <span className="block text-[12.5px] text-muted">{line}</span>
-              </span>
-              <span
-                aria-hidden
-                className={`size-4 rounded-full border-[5px] ${method === id ? "border-accent" : "border-white/15"}`}
-              />
-            </label>
-          ))}
-        </fieldset>
-
-        <button
-          type="button"
-          onClick={pay}
-          disabled={paying}
-          className={`${PRIMARY_BUTTON} mt-5 w-full`}
-        >
-          {paying ? (
-            <>
-              <Loader2 size={17} className="animate-spin" aria-hidden />
-              Processing payment…
-            </>
-          ) : (
-            <>Pay {money(fee.total)}</>
-          )}
-        </button>
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[12px] text-muted">
-          <ShieldCheck size={13} aria-hidden />
-          Test mode: no money is taken until payments go live
-        </p>
-      </div>
-    </div>
   );
 }
 
@@ -520,7 +381,7 @@ function Paid({ app, onEdit }: { app: Application; onEdit: () => void }) {
 export function ApplicationFee() {
   const app = useApp();
   const [tried, setTried] = useState(false);
-  const [checkout, setCheckout] = useState(false);
+  const [paying, setPaying] = useState(false);
   const [coupon, setCoupon] = useState<string>();
   const goToNext = useGoToNext();
   // once paid, the details open as a preview; Edit works on a copy, saved
@@ -552,10 +413,31 @@ export function ApplicationFee() {
   const ready = Object.keys(errors).length === 0;
   const shown = tried ? errors : {};
 
+  // pay straight from the fee card (test mode until the payment gateway is
+  // connected: no money is taken, and the payment succeeds)
+  const pay = () => {
+    setPaying(true);
+    window.setTimeout(() => {
+      saveApplication({
+        ...app,
+        payment: {
+          amount: fee.total,
+          coupon: fee.coupon,
+          discount: fee.discount || undefined,
+          method: "Online",
+          reference: `PAY${Date.now().toString(36).toUpperCase()}`,
+          paidAt: new Date().toISOString(),
+        },
+      });
+      goToNext("/dashboard/ugnet-form");
+    }, 1400);
+  };
+
   const proceed = (e: FormEvent) => {
     e.preventDefault();
+    if (paying) return;
     setTried(true);
-    if (ready) setCheckout(true);
+    if (ready) pay();
     else
       document
         .querySelector<HTMLElement>("[aria-invalid=true], [data-invalid=true]")
@@ -687,6 +569,7 @@ export function ApplicationFee() {
           <PaymentSummary
             fee={fee}
             ready={ready}
+            paying={paying}
             onApply={(code) => {
               if (!COUPONS[code]) return "That coupon code isn't valid.";
               setCoupon(code);
@@ -697,14 +580,6 @@ export function ApplicationFee() {
         </form>
       )}
 
-      {checkout && (
-        <Checkout
-          app={app}
-          fee={fee}
-          onClose={() => setCheckout(false)}
-          onPaid={() => goToNext("/dashboard/ugnet-form")}
-        />
-      )}
     </StepGate>
   );
 }

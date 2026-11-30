@@ -346,3 +346,29 @@ html:not(.js) .intro-curtain {
     display: none;
   }
 }
+
+/* The page change (RouteVeil): a dark veil over each new page that lifts
+   away. Never shown without JS or under reduced motion; if the script never
+   runs, it clears itself after 2.5s. */
+.route-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: #05040a;
+  pointer-events: none;
+  will-change: transform;
+  animation: veil-failsafe 0s 2.5s forwards;
+}
+@keyframes veil-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+html:not(.js) .route-veil {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-veil {
+    display: none;
+  }
+}

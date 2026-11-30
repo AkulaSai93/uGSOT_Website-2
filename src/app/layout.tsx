@@ -40,14 +40,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: JS_FLAG }} />
       </head>
-      <body className="flex min-h-full flex-col bg-canvas selection:bg-accent selection:text-white max-sm:has-[#apply-bar]:pb-[56px]">
+      <body className="relative flex min-h-full flex-col bg-canvas selection:bg-accent selection:text-white max-sm:has-[#apply-bar]:pb-[56px]">
         <SmoothScroll />
         {children}
         {/* the home page's film grain over every other page too, so they
-            share its ground (the home page draws its own: see .page-grain) */}
+            share its ground (the home page draws its own: see .page-grain).
+            It covers the whole page and scrolls with it, sections and footer
+            alike, as the home page's does (fixed to the screen, the page
+            would slide under a still grain and read as another ground) */}
         <div
           aria-hidden
-          className="page-grain scene-grain pointer-events-none fixed inset-0 z-[25]"
+          className="page-grain scene-grain pointer-events-none absolute inset-0 z-[25]"
         />
       </body>
     </html>

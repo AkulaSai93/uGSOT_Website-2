@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { heroIntro } from "@/lib/motion";
 import { ArrowRight, Check, Download, FileText, Gauge } from "lucide-react";
 import { GlowButton } from "@/components/site/GlowButton";
 import { Thumb } from "./ResumeSamples";
@@ -97,13 +98,8 @@ export function ResumeHero({
               stagger: 0.09,
             },
             0.25,
-          )
-          .fromTo(
-            "[data-hero-line]",
-            { y: 28, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 1, stagger: 0.07 },
-            0.35,
           );
+        heroIntro(root.current!, { delay: 0.3 });
 
         gsap
           .timeline({

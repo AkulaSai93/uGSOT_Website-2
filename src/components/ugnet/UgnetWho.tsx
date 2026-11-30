@@ -26,22 +26,22 @@ const WHO = [
   {
     title: "Silicon Valley-style learning",
     line: "Pursuing Computer Science Engineering through a Silicon Valley-style, application-driven approach",
-    img: "/images/ugnet/who-v4-1.webp",
+    img: "/images/ugnet/who-dark-1.webp",
   },
   {
     title: "Tech meets entrepreneurship",
     line: "Learning how technology and entrepreneurship intersect, including foundational exposure to startup thinking alongside a B.E/ B.Tech in Computer Science and AI",
-    img: "/images/ugnet/who-v4-2.webp",
+    img: "/images/ugnet/who-dark-2.webp",
   },
   {
     title: "A path to a Master's or PhD",
     line: "Building a strong academic and technical foundation during their B.E/B.Tech, with the intent to pursue advanced studies such as Master's or PhD programs",
-    img: "/images/ugnet/who-v4-3.webp",
+    img: "/images/ugnet/who-dark-3.webp",
   },
   {
     title: "Learning from practitioners",
     line: "Learning from industry practitioners through applied projects, structured coursework, and real-world problem statements",
-    img: "/images/ugnet/who-v2-4.webp",
+    img: "/images/ugnet/who-dark-4.webp",
   },
 ];
 
@@ -63,8 +63,10 @@ export function UgnetWho() {
         >
           {WHO.map(({ title, line, img }) => (
             <div key={title} data-reveal-item>
-              <article className="group relative flex h-full flex-col overflow-hidden rounded-[8px] border border-white/[0.1] bg-surface">
-                {/* the illustration, full bleed, fading into the card */}
+              <article className="group relative flex h-full flex-col overflow-hidden rounded-[4px] border border-white/[0.1] bg-[#010006]">
+                {/* the illustration, full bleed; the card is the illustration's own
+                    near-black, so the card reads as one colour top to
+                    bottom */}
                 <div className="relative aspect-[3/2] overflow-hidden">
                   <Image
                     src={img}
@@ -75,7 +77,7 @@ export function UgnetWho() {
                   />
                   <span
                     aria-hidden
-                    className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(180deg,rgba(5,4,10,0)_0%,#05040a_90%)]"
+                    className="absolute inset-x-0 -bottom-px h-[60%] bg-[linear-gradient(180deg,rgba(1,0,6,0)_0%,#010006_100%)]"
                   />
                 </div>
                 {/* the copy, on the illustration's white foot */}
